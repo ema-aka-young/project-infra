@@ -34,8 +34,8 @@ type GitHubEvent struct {
 	Payload []byte
 }
 
-type githubClientInterface interface {
-	GetPullRequest(string, string, int) (*github.PullRequest, error)
+type githubClient interface {
+	GetPullRequest(org, repo string, number int) (*github.PullRequest, error)
 	CreateComment(org, repo string, number int, comment string) error
 	GetPullRequestChanges(org, repo string, number int) ([]github.PullRequestChange, error)
 	GetIssueLabels(org, repo string, number int) ([]github.Label, error)
@@ -48,7 +48,7 @@ var LoadConfigBytesFunc loadConfigBytesFunc = loadConfigBytes
 type GitHubEventsHandler struct {
 	eventsChan       <-chan *GitHubEvent
 	logger           *logrus.Logger
-	ghClient         githubClientInterface
+	ghClient         githubClient
 	gitClientFactory gitv2.ClientFactory
 	prowConfigPath   string
 	jobsConfigBase   string
@@ -58,7 +58,7 @@ type GitHubEventsHandler struct {
 func NewGitHubEventsHandler(
 	eventsChan <-chan *GitHubEvent,
 	logger *logrus.Logger,
-	ghClient githubClientInterface,
+	ghClient githubClient,
 	prowConfigPath string,
 	jobsConfigBase string,
 	prowLocation string,
@@ -212,13 +212,16 @@ func writeTempFile(log *logrus.Logger, basedir string, content []byte) (string, 
 		log.WithError(err).Errorf("Could not create temp file for job config.")
 		return "", err
 	}
-	defer tmpfile.Close()
+	defer func() { _ = tmpfile.Close() }()
 	_, err = tmpfile.Write(content)
 	if err != nil {
 		log.WithError(err).Errorf("Could not write data to file: %s", tmpfile.Name())
 		return "", err
 	}
-	tmpfile.Sync()
+	if err := tmpfile.Sync(); err != nil {
+		log.WithError(err).Errorf("Could not sync data to file: %s", tmpfile.Name())
+		return "", err
+	}
 	return tmpfile.Name(), nil
 }
 
@@ -227,7 +230,7 @@ func fetchRemoteFile(url string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("HTTP request failed with status: %v", resp.Status)
@@ -241,7 +244,7 @@ func fetchRemoteFile(url string) ([]byte, error) {
 	return body, nil
 }
 
-func listRequiredManual(ghClient githubClientInterface, pr github.PullRequest, presubmits []config.Presubmit) ([]config.Presubmit, error) {
+func listRequiredManual(ghClient githubClient, pr github.PullRequest, presubmits []config.Presubmit) ([]config.Presubmit, error) {
 	if pr.Draft || pr.Merged || pr.State != "open" {
 		return nil, nil
 	}
@@ -272,14 +275,14 @@ func (f manualRequiredFilter) ShouldRun(p config.Presubmit) (shouldRun bool, for
 
 func (f manualRequiredFilter) Name() string { return "manualRequiredFilter" }
 
-func testRequested(ghClient githubClientInterface, pr github.PullRequest, requestedJobs []config.Presubmit) error {
+func testRequested(ghClient githubClient, pr github.PullRequest, requestedJobs []config.Presubmit) error {
 	org, repo, err := pi_github.OrgRepo(pr.Base.Repo.FullName)
 	if err != nil {
 		log.WithError(err).Errorf("Could not parse repo name: %s", pr.Base.Repo.FullName)
 		return err
 	}
 
-	// Until we update k8s.io/test-infra which allows to read require_manually_triggered_jobs policy
+	// Until we update sigs.k8s.io/prow which allows to read require_manually_triggered_jobs policy
 	if !(org == "kubevirt" && repo == "kubevirt") {
 		return nil
 	}
@@ -347,7 +350,7 @@ func (h *GitHubEventsHandler) loadProwConfig(prFullName string) (*config.Config,
 		log.WithError(err).Error("Could not create a temp directory to store configs.")
 		return nil, err
 	}
-	defer os.RemoveAll(tmpdir)
+	defer func() { _ = os.RemoveAll(tmpdir) }()
 
 	org, repo, err := pi_github.OrgRepo(prFullName)
 	if err != nil {

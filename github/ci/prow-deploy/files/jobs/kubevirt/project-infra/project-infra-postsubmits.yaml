@@ -1,165 +1,87 @@
 postsubmits:
   kubevirt/project-infra:
-    - name: publish-rehearse-image
+    # Jobs related to KubeVirt Prow in-house external plugins
+    - &publish_prow_plugin_image_job
+      name: publish-prow-plugin-coverage-image
       always_run: false
       branches:
-      - main
-      run_if_changed: "external-plugins/rehearse/.*|pkg/.*|go.mod|go.sum"
-      annotations:
-        testgrid-create-test-group: "false"
-      decorate: true
-      cluster: kubevirt-prow-control-plane
-      max_concurrency: 1
-      labels:
-        preset-bazel-cache: "true"
-        preset-kubevirtci-quay-credential: "true"
-        preset-podman-in-container-enabled: "true"
-        preset-project-infra-image-build-linux: "true"
-      spec:
-        containers:
-          - image: quay.io/kubevirtci/bootstrap:v20260417-7427ea2
-            command:
-              - "/usr/local/bin/runner.sh"
-              - "/bin/bash"
-              - "-c"
-              - |
-                cat "$QUAY_PASSWORD" | podman login --username $(cat "$QUAY_USER") --password-stdin=true quay.io
-                make -C external-plugins/rehearse push
-            resources:
-              requests:
-                memory: "8Gi"
-              limits:
-                memory: "8Gi"
-            securityContext:
-              privileged: true
-    - name: publish-coverage-image
-      always_run: false
-      branches:
-      - main
+        - main
+      clone_depth: 1
       run_if_changed: "external-plugins/coverage/.*|images/covreport/.*|pkg/.*|go.mod|go.sum"
       annotations:
         testgrid-create-test-group: "false"
-      decorate: true
       cluster: kubevirt-prow-control-plane
       max_concurrency: 1
       labels:
-        preset-bazel-cache: "true"
+        preset-docker-mirror-proxy: "true"
         preset-kubevirtci-quay-credential: "true"
         preset-podman-in-container-enabled: "true"
-        preset-project-infra-image-build-linux: "true"
       spec:
         containers:
-          - image: quay.io/kubevirtci/bootstrap:v20260417-7427ea2
-            command:
-              - "/usr/local/bin/runner.sh"
-              - "/bin/bash"
-              - "-c"
+          - &publish_prow_plugin_image_container
+            image: quay.io/kubevirtci/bootstrap:v20260715-af3e234
+            command: [/usr/local/bin/entrypoint.sh]
+            args:
+              - /bin/bash
+              - -ceu
               - |
-                cat "$QUAY_PASSWORD" | podman login --username $(cat "$QUAY_USER") --password-stdin=true quay.io
-                make -C external-plugins/coverage push
+                podman login quay.io --username "$(cat "${QUAY_USER}")" --password-stdin <"${QUAY_PASSWORD}"
+                make -f external-plugins/Makefile push PROW_PLUGIN="${PROW_PLUGIN}"
+            env:
+              - name: PROW_PLUGIN
+                value: coverage
             resources:
               requests:
-                memory: "8Gi"
+                memory: 2Gi
               limits:
-                memory: "8Gi"
+                memory: 2Gi
             securityContext:
               privileged: true
-    - name: publish-phased-plugin-image
-      always_run: false
-      branches:
-      - main
+    - <<: *publish_prow_plugin_image_job
+      name: publish-prow-plugin-phased-image
       run_if_changed: "external-plugins/phased/.*|pkg/.*|go.mod|go.sum"
-      annotations:
-        testgrid-create-test-group: "false"
-      decorate: true
-      cluster: kubevirt-prow-control-plane
-      max_concurrency: 1
-      labels:
-        preset-bazel-cache: "true"
-        preset-kubevirtci-quay-credential: "true"
-        preset-podman-in-container-enabled: "true"
-        preset-project-infra-image-build-linux: "true"
       spec:
         containers:
-          - image: quay.io/kubevirtci/bootstrap:v20260417-7427ea2
-            command:
-              - "/usr/local/bin/runner.sh"
-              - "/bin/bash"
-              - "-c"
-              - |
-                cat "$QUAY_PASSWORD" | podman login --username $(cat "$QUAY_USER") --password-stdin=true quay.io
-                make -C external-plugins/phased push
-            resources:
-              requests:
-                memory: "8Gi"
-              limits:
-                memory: "8Gi"
-            securityContext:
-              privileged: true
-    - name: publish-test-subset-plugin-image
-      always_run: false
-      branches:
-      - main
+          - <<: *publish_prow_plugin_image_container
+            env:
+              - name: PROW_PLUGIN
+                value: phased
+    - <<: *publish_prow_plugin_image_job
+      name: publish-prow-plugin-referee-image
+      run_if_changed: "external-plugins/referee/.*|pkg/.*|go.mod|go.sum"
+      spec:
+        containers:
+          - <<: *publish_prow_plugin_image_container
+            env:
+              - name: PROW_PLUGIN
+                value: referee
+    - <<: *publish_prow_plugin_image_job
+      name: publish-prow-plugin-rehearse-image
+      run_if_changed: "external-plugins/rehearse/.*|pkg/.*|go.mod|go.sum"
+      spec:
+        containers:
+          - <<: *publish_prow_plugin_image_container
+            env:
+              - name: PROW_PLUGIN
+                value: rehearse
+    - <<: *publish_prow_plugin_image_job
+      name: publish-prow-plugin-release-blocker-image
+      run_if_changed: "external-plugins/release-blocker/.*|pkg/.*|go.mod|go.sum"
+      spec:
+        containers:
+          - <<: *publish_prow_plugin_image_container
+            env:
+              - name: PROW_PLUGIN
+                value: release-blocker
+    - <<: *publish_prow_plugin_image_job
+      name: publish-prow-plugin-test-subset-image
       run_if_changed: "external-plugins/test-subset/.*|pkg/.*|go.mod|go.sum"
-      annotations:
-        testgrid-create-test-group: "false"
-      decorate: true
-      cluster: kubevirt-prow-control-plane
-      max_concurrency: 1
-      labels:
-        preset-bazel-cache: "true"
-        preset-kubevirtci-quay-credential: "true"
-        preset-podman-in-container-enabled: "true"
-        preset-project-infra-image-build-linux: "true"
       spec:
         containers:
-          - image: quay.io/kubevirtci/bootstrap:v20260417-7427ea2
-            command:
-              - "/usr/local/bin/runner.sh"
-              - "/bin/bash"
-              - "-c"
-              - |
-                cat "$QUAY_PASSWORD" | podman login --username $(cat "$QUAY_USER") --password-stdin=true quay.io
-                make -C external-plugins/test-subset push
-            resources:
-              requests:
-                memory: "8Gi"
-              limits:
-                memory: "8Gi"
-            securityContext:
-              privileged: true
-    - name: publish-release-blocker-image
-      always_run: false
-      branches:
-      - main
-      run_if_changed: "^(external-plugins|images)/release-blocker/.*|pkg/.*|go.mod|go.sum"
-      annotations:
-        testgrid-create-test-group: "false"
-      decorate: true
-      cluster: kubevirt-prow-control-plane
-      max_concurrency: 1
-      labels:
-        preset-bazel-cache: "true"
-        preset-kubevirtci-quay-credential: "true"
-        preset-podman-in-container-enabled: "true"
-        preset-project-infra-image-build-linux: "true"
-      spec:
-        containers:
-          - image: quay.io/kubevirtci/bootstrap:v20260417-7427ea2
-            command:
-              - "/usr/local/bin/runner.sh"
-              - "/bin/bash"
-              - "-c"
-              - |
-                cat "$QUAY_PASSWORD" | podman login --username $(cat "$QUAY_USER") --password-stdin=true quay.io
-                make -C ./external-plugins/release-blocker push
-            resources:
-              requests:
-                memory: "8Gi"
-              limits:
-                memory: "8Gi"
-            securityContext:
-              privileged: true
+          - <<: *publish_prow_plugin_image_container
+            env:
+              - name: PROW_PLUGIN
+                value: test-subset
     - name: publish-release-tool-image
       always_run: false
       branches:
@@ -167,7 +89,6 @@ postsubmits:
       run_if_changed: "^(releng|images)/release-tool/.*|pkg/.*|go.mod|go.sum"
       annotations:
         testgrid-create-test-group: "false"
-      decorate: true
       cluster: kubevirt-prow-control-plane
       max_concurrency: 1
       labels:
@@ -176,7 +97,7 @@ postsubmits:
         preset-project-infra-image-build-linux: "true"
       spec:
         containers:
-          - image: quay.io/kubevirtci/bootstrap:v20260417-7427ea2
+          - image: quay.io/kubevirtci/bootstrap:v20260715-af3e234
             command:
               - "/usr/local/bin/runner.sh"
               - "/bin/bash"
@@ -191,38 +112,6 @@ postsubmits:
                 memory: "8Gi"
             securityContext:
               privileged: true
-    - name: publish-referee-image
-      always_run: false
-      branches:
-      - main
-      run_if_changed: "^(external-plugins|images)/referee/.*|pkg/.*|go.mod|go.sum"
-      annotations:
-        testgrid-create-test-group: "false"
-      decorate: true
-      cluster: kubevirt-prow-control-plane
-      max_concurrency: 1
-      labels:
-        preset-bazel-cache: "true"
-        preset-kubevirtci-quay-credential: "true"
-        preset-podman-in-container-enabled: "true"
-        preset-project-infra-image-build-linux: "true"
-      spec:
-        containers:
-          - image: quay.io/kubevirtci/bootstrap:v20260417-7427ea2
-            command:
-              - "/usr/local/bin/runner.sh"
-              - "/bin/bash"
-              - "-c"
-              - |
-                cat "$QUAY_PASSWORD" | podman login --username $(cat "$QUAY_USER") --password-stdin=true quay.io
-                make -C ./external-plugins/referee push
-            resources:
-              requests:
-                memory: "8Gi"
-              limits:
-                memory: "8Gi"
-            securityContext:
-              privileged: true
     - name: publish-flakefinder-image
       always_run: false
       branches:
@@ -230,7 +119,6 @@ postsubmits:
       run_if_changed: "^(robots|images)/flakefinder/.*|pkg/.*|go.mod|go.sum"
       annotations:
         testgrid-create-test-group: "false"
-      decorate: true
       cluster: kubevirt-prow-control-plane
       max_concurrency: 1
       labels:
@@ -240,7 +128,7 @@ postsubmits:
         preset-project-infra-image-build-linux: "true"
       spec:
         containers:
-          - image: quay.io/kubevirtci/bootstrap:v20260417-7427ea2
+          - image: quay.io/kubevirtci/bootstrap:v20260715-af3e234
             command:
               - "/usr/local/bin/runner.sh"
               - "/bin/bash"
@@ -263,7 +151,6 @@ postsubmits:
       run_if_changed: "^(robots|images)/ginkgo-tests/.*|pkg/.*|go.mod|go.sum"
       annotations:
         testgrid-create-test-group: "false"
-      decorate: true
       cluster: kubevirt-prow-control-plane
       max_concurrency: 1
       labels:
@@ -273,7 +160,7 @@ postsubmits:
         preset-project-infra-image-build-linux: "true"
       spec:
         containers:
-          - image: quay.io/kubevirtci/bootstrap:v20260417-7427ea2
+          - image: quay.io/kubevirtci/bootstrap:v20260715-af3e234
             command:
               - "/usr/local/bin/runner.sh"
               - "/bin/bash"
@@ -296,7 +183,6 @@ postsubmits:
       run_if_changed: "images/kubevirt-infra-bootstrap/.*"
       annotations:
         testgrid-create-test-group: "false"
-      decorate: true
       max_concurrency: 1
       labels:
         preset-podman-in-container-enabled: "true"
@@ -305,7 +191,7 @@ postsubmits:
       cluster: kubevirt-prow-control-plane
       spec:
         containers:
-          - image: quay.io/kubevirtci/bootstrap:v20260417-7427ea2
+          - image: quay.io/kubevirtci/bootstrap:v20260715-af3e234
             command:
               - "/usr/local/bin/runner.sh"
               - "/bin/bash"
@@ -328,7 +214,6 @@ postsubmits:
       run_if_changed: "images/golang/.*|images/bootstrap/.*"
       annotations:
         testgrid-create-test-group: "false"
-      decorate: true
       decoration_config:
         grace_period: 5m0s
         timeout: 5h0m0s
@@ -339,7 +224,7 @@ postsubmits:
       cluster: prow-workloads
       spec:
         containers:
-          - image: quay.io/kubevirtci/bootstrap:v20260417-7427ea2
+          - image: quay.io/kubevirtci/bootstrap:v20260715-af3e234
             command:
               - "/usr/local/bin/runner.sh"
               - "/bin/bash"
@@ -364,7 +249,6 @@ postsubmits:
       run_if_changed: "images/shared-images-controller/.*"
       annotations:
         testgrid-create-test-group: "false"
-      decorate: true
       max_concurrency: 1
       labels:
         preset-podman-in-container-enabled: "true"
@@ -372,7 +256,7 @@ postsubmits:
       cluster: kubevirt-prow-control-plane
       spec:
         containers:
-          - image: quay.io/kubevirtci/bootstrap:v20260417-7427ea2
+          - image: quay.io/kubevirtci/bootstrap:v20260715-af3e234
             command:
               - "/usr/local/bin/runner.sh"
               - "/bin/bash"
@@ -395,7 +279,6 @@ postsubmits:
       run_if_changed: "images/kubekins-e2e/.*"
       annotations:
         testgrid-create-test-group: "false"
-      decorate: true
       max_concurrency: 1
       labels:
         preset-podman-in-container-enabled: "true"
@@ -404,7 +287,7 @@ postsubmits:
       cluster: kubevirt-prow-control-plane
       spec:
         containers:
-          - image: quay.io/kubevirtci/bootstrap:v20260417-7427ea2
+          - image: quay.io/kubevirtci/bootstrap:v20260715-af3e234
             command:
               - "/usr/local/bin/runner.sh"
               - "/bin/bash"
@@ -427,7 +310,6 @@ postsubmits:
       run_if_changed: "images/kubevirt-kubevirt.github.io/.*"
       annotations:
         testgrid-create-test-group: "false"
-      decorate: true
       max_concurrency: 1
       labels:
         preset-podman-in-container-enabled: "true"
@@ -440,7 +322,7 @@ postsubmits:
         base_ref: main
       spec:
         containers:
-          - image: quay.io/kubevirtci/bootstrap:v20260417-7427ea2
+          - image: quay.io/kubevirtci/bootstrap:v20260715-af3e234
             command:
               - "/usr/local/bin/runner.sh"
               - "/bin/bash"
@@ -464,7 +346,6 @@ postsubmits:
       run_if_changed: "images/kubevirt-user-guide/.*"
       annotations:
         testgrid-create-test-group: "false"
-      decorate: true
       max_concurrency: 1
       labels:
         preset-podman-in-container-enabled: "true"
@@ -473,7 +354,7 @@ postsubmits:
       cluster: kubevirt-prow-control-plane
       spec:
         containers:
-          - image: quay.io/kubevirtci/bootstrap:v20260417-7427ea2
+          - image: quay.io/kubevirtci/bootstrap:v20260715-af3e234
             command:
               - "/usr/local/bin/runner.sh"
               - "/bin/bash"
@@ -496,7 +377,6 @@ postsubmits:
       run_if_changed: "images/prow-deploy/.*"
       annotations:
         testgrid-create-test-group: "false"
-      decorate: true
       max_concurrency: 1
       labels:
         preset-podman-in-container-enabled: "true"
@@ -504,7 +384,7 @@ postsubmits:
       cluster: kubevirt-prow-control-plane
       spec:
         containers:
-          - image: quay.io/kubevirtci/bootstrap:v20260417-7427ea2
+          - image: quay.io/kubevirtci/bootstrap:v20260715-af3e234
             command:
               - "/usr/local/bin/runner.sh"
               - "/bin/bash"
@@ -527,7 +407,6 @@ postsubmits:
       run_if_changed: "images/autoowners/.*"
       annotations:
         testgrid-create-test-group: "false"
-      decorate: true
       max_concurrency: 1
       labels:
         preset-podman-in-container-enabled: "true"
@@ -535,7 +414,7 @@ postsubmits:
       cluster: prow-workloads
       spec:
         containers:
-          - image: quay.io/kubevirtci/bootstrap:v20260417-7427ea2
+          - image: quay.io/kubevirtci/bootstrap:v20260715-af3e234
             command:
               - "/usr/local/bin/runner.sh"
               - "/bin/bash"
@@ -559,7 +438,6 @@ postsubmits:
       run_if_changed: 'images/pr-creator/.*|hack/(git-pr\.sh|git-askpass\.sh)|robots/labels-checker/.*|pkg/.*|go.mod|go.sum'
       annotations:
         testgrid-create-test-group: "false"
-      decorate: true
       max_concurrency: 1
       labels:
         preset-podman-in-container-enabled: "true"
@@ -567,7 +445,7 @@ postsubmits:
       cluster: prow-workloads
       spec:
         containers:
-          - image: quay.io/kubevirtci/bootstrap:v20260417-7427ea2
+          - image: quay.io/kubevirtci/bootstrap:v20260715-af3e234
             command:
               - "/usr/local/bin/runner.sh"
               - "/bin/bash"
@@ -591,7 +469,6 @@ postsubmits:
       run_if_changed: "images/vm-image-builder/.*"
       annotations:
         testgrid-create-test-group: "false"
-      decorate: true
       decoration_config:
         grace_period: 5m0s
         timeout: 5h0m0s
@@ -602,7 +479,7 @@ postsubmits:
       cluster: prow-workloads
       spec:
         containers:
-          - image: quay.io/kubevirtci/bootstrap:v20260417-7427ea2
+          - image: quay.io/kubevirtci/bootstrap:v20260715-af3e234
             command:
               - "/usr/local/bin/runner.sh"
               - "/bin/bash"
@@ -625,7 +502,6 @@ postsubmits:
       run_if_changed: "images/fedora-coreos-kubevirt/.*"
       annotations:
         testgrid-create-test-group: "false"
-      decorate: true
       max_concurrency: 1
       labels:
         preset-podman-in-container-enabled: "true"
@@ -633,7 +509,7 @@ postsubmits:
       cluster: kubevirt-prow-control-plane
       spec:
         containers:
-          - image: quay.io/kubevirtci/bootstrap:v20260417-7427ea2
+          - image: quay.io/kubevirtci/bootstrap:v20260715-af3e234
             command:
               - "/usr/local/bin/runner.sh"
               - "/bin/bash"
@@ -652,12 +528,11 @@ postsubmits:
                 memory: "4Gi"
     - name: post-project-infra-kubevirt-prow-control-plane-deployment
       always_run: false
-      run_if_changed: "github/ci/prow-deploy/.*"
+      run_if_changed: "github/ci/prow-deploy/(defaults|hack|kustom|tasks|templates|vars)/.*|github/ci/prow-deploy/files/[^/]+$|github/ci/prow-deploy/[^/]+$"
       annotations: &deploy_postsubmit_annotations
         testgrid-dashboards: kubevirt-project-infra-postsubmits
         testgrid-alert-email: kubevirt-ci-maintainers@redhat.com
         testgrid-num-failures-to-alert: "1"
-      decorate: true
       branches:
       - ^main$
       labels:
@@ -671,7 +546,7 @@ postsubmits:
         securityContext:
           runAsUser: 0
         containers:
-        - image: quay.io/kubevirtci/prow-deploy:v20260420-1c88011
+        - image: quay.io/kubevirtci/prow-deploy:v20260716-ff8cd14
           env:
           - name: DEPLOY_ENVIRONMENT
             value: kubevirt-prow-control-plane
@@ -689,7 +564,6 @@ postsubmits:
       always_run: false
       run_if_changed: "github/ci/prow-deploy/kustom/overlays/prow-workloads/.*|github/ci/prow-deploy/kustom/components/.*"
       annotations: *deploy_postsubmit_annotations
-      decorate: true
       branches:
       - ^main$
       labels:
@@ -703,7 +577,7 @@ postsubmits:
         securityContext:
           runAsUser: 0
         containers:
-        - image: quay.io/kubevirtci/prow-deploy:v20260420-1c88011
+        - image: quay.io/kubevirtci/prow-deploy:v20260716-ff8cd14
           env:
           - name: DEPLOY_ENVIRONMENT
             value: prow-workloads
@@ -720,7 +594,6 @@ postsubmits:
     - name: post-project-infra-ci-search-deployment
       always_run: false
       annotations: *deploy_postsubmit_annotations
-      decorate: true
       run_if_changed: "github/ci/services/ci-search/.*"
       branches:
       - ^main$
@@ -733,7 +606,7 @@ postsubmits:
         securityContext:
           runAsUser: 0
         containers:
-        - image: quay.io/kubevirtci/golang:v20260417-7427ea2
+        - image: quay.io/kubevirtci/golang:v20260715-af3e234
           command:
             - "/usr/local/bin/runner.sh"
             - "/bin/bash"
@@ -753,7 +626,6 @@ postsubmits:
     - name: post-project-infra-grafana-deployment
       always_run: false
       annotations: *deploy_postsubmit_annotations
-      decorate: true
       run_if_changed: "github/ci/services/grafana/.*"
       branches:
       - ^main$
@@ -789,7 +661,7 @@ postsubmits:
           env:
           - name: GIMME_GO_VERSION
             value: "1.25.1"
-          image: quay.io/kubevirtci/golang:v20260417-7427ea2
+          image: quay.io/kubevirtci/golang:v20260715-af3e234
           resources:
             requests:
               memory: "8Gi"
@@ -803,11 +675,10 @@ postsubmits:
         testgrid-create-test-group: "false"
       labels:
         preset-gcs-credentials: "true"
-      decorate: true
       cluster: kubevirt-prow-control-plane
       spec:
         containers:
-        - image: gcr.io/k8s-staging-test-infra/configurator:v20260515-778139c32d
+        - image: gcr.io/k8s-staging-test-infra/configurator:v20260729-f66136c16c
           command:
           - /ko-app/configurator
           args:
@@ -828,7 +699,6 @@ postsubmits:
       run_if_changed: "^(robots|images)/test-report/.*|pkg/.*|go.mod|go.sum"
       annotations:
         testgrid-create-test-group: "false"
-      decorate: true
       cluster: kubevirt-prow-control-plane
       max_concurrency: 1
       labels:
@@ -838,7 +708,7 @@ postsubmits:
         preset-project-infra-image-build-linux: "true"
       spec:
         containers:
-          - image: quay.io/kubevirtci/bootstrap:v20260417-7427ea2
+          - image: quay.io/kubevirtci/bootstrap:v20260715-af3e234
             command:
               - "/usr/local/bin/runner.sh"
               - "/bin/bash"
@@ -860,7 +730,6 @@ postsubmits:
       run_if_changed: "^(robots|images)/test-label-analyzer/.*|pkg/.*|go.mod|go.sum"
       annotations:
         testgrid-create-test-group: "false"
-      decorate: true
       cluster: kubevirt-prow-control-plane
       max_concurrency: 1
       labels:
@@ -870,7 +739,7 @@ postsubmits:
         preset-project-infra-image-build-linux: "true"
       spec:
         containers:
-          - image: quay.io/kubevirtci/bootstrap:v20260417-7427ea2
+          - image: quay.io/kubevirtci/bootstrap:v20260715-af3e234
             command:
               - "/usr/local/bin/runner.sh"
               - "/bin/bash"
@@ -893,14 +762,13 @@ postsubmits:
       run_if_changed: "hack/mirror-images.sh|hack/images_to_mirror.csv"
       annotations:
         testgrid-create-test-group: "false"
-      decorate: true
       cluster: kubevirt-prow-control-plane
       labels:
         preset-kubevirtci-quay-credential: "true"
         preset-docker-mirror-proxy: "true"
       spec:
         containers:
-        - image: quay.io/kubevirtci/bootstrap:v20260417-7427ea2
+        - image: quay.io/kubevirtci/bootstrap:v20260715-af3e234
           command: ["/bin/sh"]
           args:
           - -c
@@ -923,7 +791,6 @@ postsubmits:
       annotations:
         testgrid-create-test-group: "false"
       cluster: kubevirt-prow-control-plane
-      decorate: true
       decoration_config:
         grace_period: 5m
         timeout: 1h
@@ -935,7 +802,7 @@ postsubmits:
         securityContext:
           runAsUser: 0
         containers:
-        - image: quay.io/kubevirtci/golang:v20260417-7427ea2
+        - image: quay.io/kubevirtci/golang:v20260715-af3e234
           env:
           - name: GIMME_GO_VERSION
             value: "1.25.1"
@@ -975,18 +842,17 @@ postsubmits:
       annotations:
         testgrid-create-test-group: "false"
       cluster: kubevirt-prow-control-plane
-      decorate: true
       labels:
         preset-github-credentials: "true"
       run_if_changed: "robots/perf-report-creator/shape.yaml"
       spec:
         containers:
-        - image: quay.io/kubevirtci/pr-creator:v20260608-2d2868b
+        - image: quay.io/kubevirtci/pr-creator:v20260728-f2d39b9
           env:
           - name: TARGET_GITHUB_REPO
             value: kubevirt/ci-performance-benchmarks
           - name: GITHUB_TOKEN_PATH
-            value: /etc/github/oauth
+            value: /etc/github/token
           command:
           - /usr/local/bin/runner.sh
           - /bin/sh

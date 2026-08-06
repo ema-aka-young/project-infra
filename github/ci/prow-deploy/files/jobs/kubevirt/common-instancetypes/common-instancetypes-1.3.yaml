@@ -4,7 +4,6 @@ presubmits:
     branches:
       - release-1.3
     always_run: true
-    decorate: true
     decoration_config:
       timeout: 3h
     max_concurrency: 5
@@ -27,7 +26,6 @@ presubmits:
     always_run: false
     run_if_changed: "instancetypes/.*|preferences/.*|scripts/.*|tests/functests/.*|tests/vendor/.*|tests/go.*"
     cluster: prow-workloads
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 1h0m0s
@@ -54,7 +52,6 @@ presubmits:
         - name: FUNCTEST_EXTRA_ARGS
           value: '--ginkgo.skip="VirtualMachine using a preference is able to boot"'
         image: quay.io/kubevirtci/golang:v20250211-4e3c019
-        name: ""
         resources:
           requests:
             memory: 20Gi
@@ -68,7 +65,6 @@ presubmits:
     always_run: false
     run_if_changed: "preferences/base/.*|preferences/components/.*|preferences/fedora/.*|tests/functests/.*|tests/vendor/.*|tests/go.*"
     cluster: prow-workloads
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 1h0m0s
@@ -95,7 +91,6 @@ presubmits:
         - name: FUNCTEST_EXTRA_ARGS
           value: '--ginkgo.focus="VirtualMachine using a preference is able to boot a Linux guest with .*Fedora"'
         image: quay.io/kubevirtci/golang:v20250211-4e3c019
-        name: ""
         resources:
           requests:
             memory: 20Gi
@@ -109,7 +104,6 @@ presubmits:
     always_run: false
     run_if_changed: "preferences/base/.*|preferences/components/.*|preferences/centos/.*|tests/functests/.*|tests/vendor/.*|tests/go.*"
     cluster: prow-workloads
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 1h0m0s
@@ -136,7 +130,6 @@ presubmits:
         - name: FUNCTEST_EXTRA_ARGS
           value: '--ginkgo.focus="VirtualMachine using a preference is able to boot a Linux guest with .*CentOS Stream 8"'
         image: quay.io/kubevirtci/golang:v20250211-4e3c019
-        name: ""
         resources:
           requests:
             memory: 20Gi
@@ -150,7 +143,6 @@ presubmits:
     always_run: false
     run_if_changed: "preferences/base/.*|preferences/components/.*|preferences/centos/.*|tests/functests/.*|tests/vendor/.*|tests/go.*"
     cluster: prow-workloads
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 1h0m0s
@@ -177,7 +169,6 @@ presubmits:
         - name: FUNCTEST_EXTRA_ARGS
           value: '--ginkgo.focus="VirtualMachine using a preference is able to boot a Linux guest with .*CentOS Stream 9"'
         image: quay.io/kubevirtci/golang:v20250211-4e3c019
-        name: ""
         resources:
           requests:
             memory: 20Gi
@@ -191,7 +182,6 @@ presubmits:
     always_run: false
     run_if_changed: "preferences/base/.*|preferences/components/.*|preferences/centos/.*|tests/functests/.*|tests/vendor/.*|tests/go.*"
     cluster: prow-workloads
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 1h0m0s
@@ -218,7 +208,6 @@ presubmits:
         - name: FUNCTEST_EXTRA_ARGS
           value: '--ginkgo.focus="VirtualMachine using a preference is able to boot a Linux guest with .*CentOS Stream 10"'
         image: quay.io/kubevirtci/golang:v20250211-4e3c019
-        name: ""
         resources:
           requests:
             memory: 20Gi
@@ -232,7 +221,6 @@ presubmits:
     always_run: false
     run_if_changed: "preferences/base/.*|preferences/components/.*|preferences/ubuntu/.*|tests/functests/.*|tests/vendor/.*|tests/go.*"
     cluster: prow-workloads
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 1h0m0s
@@ -259,7 +247,6 @@ presubmits:
         - name: FUNCTEST_EXTRA_ARGS
           value: '--ginkgo.focus="VirtualMachine using a preference is able to boot a Linux guest with .*Ubuntu"'
         image: quay.io/kubevirtci/golang:v20250211-4e3c019
-        name: ""
         resources:
           requests:
             memory: 20Gi
@@ -273,7 +260,6 @@ presubmits:
     always_run: false
     run_if_changed: "preferences/base/.*|preferences/components/.*|preferences/opensuse/tumbleweed/.*|tests/functests/.*|tests/vendor/.*|tests/go.*"
     cluster: prow-workloads
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 1h0m0s
@@ -300,7 +286,6 @@ presubmits:
         - name: FUNCTEST_EXTRA_ARGS
           value: '--ginkgo.focus="VirtualMachine using a preference is able to boot a Linux guest with .*OpenSUSE Tumbleweed"'
         image: quay.io/kubevirtci/golang:v20250211-4e3c019
-        name: ""
         resources:
           requests:
             memory: 20Gi
@@ -314,7 +299,6 @@ presubmits:
     always_run: false
     run_if_changed: "preferences/base/.*|preferences/components/.*|preferences/opensuse/leap/.*|tests/functests/.*|tests/vendor/.*|tests/go.*"
     cluster: prow-workloads
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 1h0m0s
@@ -341,7 +325,6 @@ presubmits:
         - name: FUNCTEST_EXTRA_ARGS
           value: '--ginkgo.focus="VirtualMachine using a preference is able to boot a Linux guest with .*OpenSUSE Leap"'
         image: quay.io/kubevirtci/golang:v20250211-4e3c019
-        name: ""
         resources:
           requests:
             memory: 20Gi
@@ -355,7 +338,6 @@ presubmits:
     always_run: false
     run_if_changed: "preferences/base/.*|preferences/components/.*|preferences/windows/11/.*|tests/functests/.*|tests/vendor/.*|tests/go.*|tests/image/validationos.*"
     cluster: prow-workloads
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 1h0m0s
@@ -385,7 +367,6 @@ presubmits:
         - name: FUNCTEST_EXTRA_ARGS
           value: '--ginkgo.focus="VirtualMachine using a preference is able to boot a Windows guest with .*Validation OS"'
         image: quay.io/kubevirtci/golang:v20250211-4e3c019
-        name: ""
         resources:
           requests:
             memory: 20Gi
@@ -399,7 +380,6 @@ presubmits:
     always_run: false
     run_if_changed: "preferences/base/.*|preferences/components/.*|preferences/linux/.*|preferences/linux-efi/.*|preferences/debian/.*|tests/functests/.*|tests/vendor/.*|tests/go.*"
     cluster: prow-workloads
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 1h0m0s
@@ -426,7 +406,6 @@ presubmits:
             - name: FUNCTEST_EXTRA_ARGS
               value: '--ginkgo.focus="VirtualMachine using a preference is able to boot a Linux guest with .*Debian 11"'
           image: quay.io/kubevirtci/golang:v20250211-4e3c019
-          name: ""
           resources:
             requests:
               memory: 20Gi
@@ -440,7 +419,6 @@ presubmits:
     always_run: false
     run_if_changed: "preferences/base/.*|preferences/components/.*|preferences/linux/.*|preferences/linux-efi/.*|preferences/debian/.*|tests/functests/.*|tests/vendor/.*|tests/go.*"
     cluster: prow-workloads
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 1h0m0s
@@ -467,7 +445,6 @@ presubmits:
             - name: FUNCTEST_EXTRA_ARGS
               value: '--ginkgo.focus="VirtualMachine using a preference is able to boot a Linux guest with .*Debian 12"'
           image: quay.io/kubevirtci/golang:v20250211-4e3c019
-          name: ""
           resources:
             requests:
               memory: 20Gi
@@ -481,7 +458,6 @@ presubmits:
     always_run: false
     run_if_changed: "preferences/base/.*|preferences/components/.*|preferences/linux/.*|preferences/linux-efi/.*|preferences/debian/.*|tests/functests/.*|tests/vendor/.*|tests/go.*"
     cluster: prow-workloads
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 1h0m0s
@@ -508,7 +484,6 @@ presubmits:
             - name: FUNCTEST_EXTRA_ARGS
               value: '--ginkgo.focus="VirtualMachine using a preference is able to boot a Linux guest with .*Debian 13"'
           image: quay.io/kubevirtci/golang:v20250211-4e3c019
-          name: ""
           resources:
             requests:
               memory: 20Gi
@@ -521,7 +496,6 @@ presubmits:
     run_if_changed: "image/.*"
     branches:
       - release-1.3
-    decorate: true
     decoration_config:
       timeout: 1h
     max_concurrency: 1
@@ -555,7 +529,6 @@ presubmits:
     always_run: false
     run_if_changed: "preferences/base/.*|preferences/components/.*|preferences/linux/.*|preferences/linux-efi/.*|preferences/oraclelinux/.*|tests/functests/.*|tests/vendor/.*|tests/go.*"
     cluster: prow-workloads
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 1h0m0s
@@ -585,7 +558,6 @@ presubmits:
             - name: FUNCTEST_EXTRA_ARGS
               value: '--ginkgo.focus="VirtualMachine using a preference is able to boot a Linux guest with .*Oracle Linux 8"'
           image: quay.io/kubevirtci/golang:v20250211-4e3c019
-          name: ""
           resources:
             requests:
               memory: 20Gi
@@ -599,7 +571,6 @@ presubmits:
     always_run: false
     run_if_changed: "preferences/base/.*|preferences/components/.*|preferences/linux/.*|preferences/linux-efi/.*|preferences/oraclelinux/.*|tests/functests/.*|tests/vendor/.*|tests/go.*"
     cluster: prow-workloads
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 1h0m0s
@@ -629,7 +600,6 @@ presubmits:
             - name: FUNCTEST_EXTRA_ARGS
               value: '--ginkgo.focus="VirtualMachine using a preference is able to boot a Linux guest with .*Oracle Linux 9"'
           image: quay.io/kubevirtci/golang:v20250211-4e3c019
-          name: ""
           resources:
             requests:
               memory: 20Gi

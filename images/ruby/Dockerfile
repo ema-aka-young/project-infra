@@ -1,4 +1,4 @@
-FROM quay.io/kubevirtci/bootstrap:v20260417-7427ea2
+FROM quay.io/kubevirtci/bootstrap:v20260715-af3e234
 
 RUN dnf install -y \
         curl \

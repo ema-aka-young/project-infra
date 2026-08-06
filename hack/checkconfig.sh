@@ -26,8 +26,10 @@ podman run --rm \
     -v "${project_infra_dir}:/project-infra" \
     -v "$(realpath $(dirname $GOOGLE_APPLICATION_CREDENTIALS)):/etc/google/:Z" \
     -e=GOOGLE_APPLICATION_CREDENTIALS="/etc/google/$(basename $GOOGLE_APPLICATION_CREDENTIALS)" \
-    us-docker.pkg.dev/k8s-infra-prow/images/checkconfig:v20260603-539ecaca1 \
+    us-docker.pkg.dev/k8s-infra-prow/images/checkconfig:v20260729-7f8580d8d \
     --config-path /project-infra/github/ci/prow-deploy/files/config.yaml \
     --job-config-path /project-infra/github/ci/prow-deploy/files/jobs \
     --plugin-config /project-infra/github/ci/prow-deploy/files/plugins.yaml \
-    --strict
+    --strict \
+    --include-default-warnings \
+    --warnings unknown-fields-all

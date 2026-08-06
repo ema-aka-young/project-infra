@@ -77,13 +77,13 @@ func gatherOptions() options {
 	fs := flag.NewFlagSet(os.Args[0], flag.ExitOnError)
 	fs.StringVar(&o.org, "org", "kubevirt", "Organization")
 	fs.StringVar(&o.repo, "repo", "kubevirt", "Organization")
-	fs.StringVar(&o.TokenPath, "github-token-path", "/etc/github/oauth", "Path to the file containing the GitHub OAuth secret.")
+	fs.StringVar(&o.TokenPath, "github-token-path", "/etc/github/token", "Path to the file containing the GitHub OAuth secret.")
 	fs.StringVar(&o.endpoint, "github-endpoint", "https://api.github.com/", "GitHub's API endpoint (may differ for enterprise).")
 	fs.BoolVar(&o.latest, "latest", false, "Query for the latest release")
 	fs.StringVar(&o.latestThreeMinor, "last-three-minor-of", "", "Query for the last three minor releases of a given release (e.g. v1 or 2)")
 	fs.StringVar(&o.latestPatchOf, "last-patch-of", "", "Latest patch release of the given release (e.g. v1.14 or 0.12)")
 	fs.StringVar(&o.template, "template", "v{{.Major}}.{{.Minor}}.{{.Patch}}", "How to print the detected versions")
-	fs.Parse(os.Args[1:])
+	_ = fs.Parse(os.Args[1:])
 	return o
 }
 
@@ -134,19 +134,25 @@ func main() {
 	if o.latest {
 		latest := querier.LatestRelease(releases)
 		if latest != nil {
-			tmpl.Execute(os.Stdout, querier.ParseRelease(latest))
+			if err := tmpl.Execute(os.Stdout, querier.ParseRelease(latest)); err != nil {
+				log.Panicln(err)
+			}
 			fmt.Print("\n")
 		}
 	} else if o.latestPatchOf != "" {
 		latestPatchOf := querier.LastPatchOf(uint(o.major), uint(o.minor), releases)
 		if latestPatchOf != nil {
-			tmpl.Execute(os.Stdout, querier.ParseRelease(latestPatchOf))
+			if err := tmpl.Execute(os.Stdout, querier.ParseRelease(latestPatchOf)); err != nil {
+				log.Panicln(err)
+			}
 			fmt.Print("\n")
 		}
 	} else if o.latestThreeMinor != "" {
 		minors := querier.LastThreeMinor(uint(o.major), releases)
 		for _, release := range minors {
-			tmpl.Execute(os.Stdout, querier.ParseRelease(release))
+			if err := tmpl.Execute(os.Stdout, querier.ParseRelease(release)); err != nil {
+				log.Panicln(err)
+			}
 			fmt.Print("\n")
 		}
 	}

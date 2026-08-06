@@ -58,10 +58,10 @@ data:
             name: github-token
             key: cert
           utility_images:
-            clonerefs: us-docker.pkg.dev/k8s-infra-prow/images/clonerefs:v20260531-24f6b2904
-            entrypoint: us-docker.pkg.dev/k8s-infra-prow/images/entrypoint:v20260531-24f6b2904
-            initupload: us-docker.pkg.dev/k8s-infra-prow/images/initupload:v20260531-24f6b2904
-            sidecar: us-docker.pkg.dev/k8s-infra-prow/images/sidecar:v20260531-24f6b2904
+            clonerefs: us-docker.pkg.dev/k8s-infra-prow/images/clonerefs:v20260729-7f8580d8d
+            entrypoint: us-docker.pkg.dev/k8s-infra-prow/images/entrypoint:v20260729-7f8580d8d
+            initupload: us-docker.pkg.dev/k8s-infra-prow/images/initupload:v20260729-7f8580d8d
+            sidecar: us-docker.pkg.dev/k8s-infra-prow/images/sidecar:v20260729-7f8580d8d
 
     tide:
       queries:

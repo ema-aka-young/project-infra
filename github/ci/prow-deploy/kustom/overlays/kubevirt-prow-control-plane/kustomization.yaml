@@ -6,14 +6,18 @@ resources:
   - ../../base
   - ../../components/docker-mirror-proxy/base
   - ../../components/greenhouse/base
+  - resources/crier-rbac.yaml
+  - resources/deck-rbac.yaml
   - resources/docker-mirror-proxy_pvc.yaml
   - resources/hook-rbac.yaml
   - resources/horologium-rbac.yaml
+  - resources/prow-controller-manager-rbac.yaml
   - resources/prow-exporter-deployment.yaml
   - resources/prow-exporter-rbac.yaml
   - resources/prow-exporter-service.yaml
   - resources/sinker-rbac.yaml
   - resources/statusreconciler-rbac.yaml
+  - resources/tide-rbac.yaml
   # templated resources
   - resources/admin-rbac.yaml
 
@@ -80,32 +84,17 @@ patches:
       <<: *deployment_target
       name: pushgateway-proxy
     path: patches/JsonRFC6902/pushgateway_proxy_deployment.yaml
-  - target:
-      group: rbac.authorization.k8s.io
+  - target: &ingress_target
+      group: networking.k8s.io
       version: v1
-      kind: Role
-      namespace: test-pods
-      name: deck
-    path: patches/StrategicMerge/deck_role.yaml
+      kind: Ingress
+      name: prow
+    path: patches/JsonRFC6902/prow_ingress.yaml
   - target:
       version: v1
       kind: PersistentVolumeClaim
       name: ghproxy
     path: patches/StrategicMerge/ghproxy.yaml
-  - target:
-      group: rbac.authorization.k8s.io
-      version: v1
-      kind: Role
-      namespace: test-pods
-      name: crier
-    path: patches/StrategicMerge/crier_role.yaml
-  - target:
-      group: rbac.authorization.k8s.io
-      version: v1
-      kind: Role
-      namespace: test-pods
-      name: prow-controller-manager
-    path: patches/StrategicMerge/prow_controller_manager_role.yaml
 
   # namespaces
   - target:
@@ -143,12 +132,12 @@ patches:
   - target: &configmap_target
       version: v1
       kind: ConfigMap
-      namespace: ""
+      namespace: default
       name: .*
     path: patches/JsonRFC6902/prow-namespace.yaml
   - target:
       <<: *configmap_target
-      namespace: default
+      namespace: prow
       name: .*
     path: patches/JsonRFC6902/prow-namespace.yaml
   - target: &serviceaccount_target
@@ -217,10 +206,13 @@ patches:
       name: deck
     path: patches/JsonRFC6902/prow-jobs-rolebinding-rules.yaml
   - target:
-      group: networking.k8s.io
-      version: v1
-      kind: Ingress
+      <<: *ingress_target
       namespace: default
+      name: .*
+    path: patches/JsonRFC6902/prow-namespace.yaml
+  - target:
+      <<: *ingress_target
+      namespace: prow
       name: .*
     path: patches/JsonRFC6902/prow-namespace.yaml
   - target:
@@ -233,7 +225,7 @@ patches:
       group: batch
       version: v1
       kind: CronJob
-      namespace: ""
+      namespace: default
       name: .*
     path: patches/JsonRFC6902/prow-namespace.yaml
 
@@ -250,9 +242,6 @@ configMapGenerator:
   - name: plugins
     files:
       - configs/plugins/plugins.yaml
-  - name: cat-api-key
-    files:
-      - configs/cat-api/api-key
 
 secretGenerator:
   - &github_token
@@ -266,13 +255,6 @@ secretGenerator:
     type: Opaque
   - <<: *github_token
     namespace: kubevirt-prow-jobs
-  - &oauth_token
-    name: oauth-token
-    files:
-      - oauth=secrets/github/bot-token
-    type: Opaque
-  - <<: *oauth_token
-    namespace: kubevirt-prow-jobs
   - &gcs_credentials
     name: gcs-credentials
     files:
@@ -280,20 +262,23 @@ secretGenerator:
     type: Opaque
   - <<: *gcs_credentials
     namespace: kubevirt-prow-jobs
-  # For backward compatibility
-  - <<: *gcs_credentials
-    name: gcs
-  - <<: *gcs_credentials
-    name: gcs
+  - name: bazel-cache-gcs
     namespace: kubevirt-prow-jobs
+    files:
+      - secrets/prow/google/service-accounts/bazel-cache/bazel-cache-sa.json
+    type: Opaque
   - name: virtci-gcs
     namespace: kubevirt-prow-jobs
     files:
       - secrets/virtci-service-account.json
     type: Opaque
+  - name: hmac-token
+    files:
+      - hmac=secrets/github/hmac-token
+    type: Opaque
   - name: slack-token
     files:
-      - token=secrets/slack-token
+      - token=secrets/slack/token
     type: Opaque
   - name: cookie
     files:
@@ -307,18 +292,6 @@ secretGenerator:
     files:
       - config=secrets/kubeconfig
     type: Opaque
-  - name: kubeconfig-build-test-infra-trusted
-    files:
-      - kubeconfig=secrets/kubeconfig-build-test-infra-trusted
-  - name: kubeconfig-build-k8s-prow-builds
-    files:
-      - kubeconfig=secrets/kubeconfig-build-k8s-prow-builds
-  - name: kubeconfig-build-rules-k8s
-    files:
-      - kubeconfig=secrets/kubeconfig-build-rules-k8s
-  - name: unsplash-api-key
-    literals:
-      - honk.txt=
   - name: kubevirtci-docker-credential
     namespace: kubevirt-prow-jobs
     # username=dockerUser

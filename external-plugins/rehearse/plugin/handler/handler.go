@@ -77,7 +77,7 @@ type GitHubEventsHandler struct {
 	eventsChan       <-chan *GitHubEvent
 	logger           *logrus.Logger
 	prowClient       v1.ProwJobInterface
-	ghClient         githubClientInterface
+	ghClient         githubClient
 	gitClientFactory gitv2.ClientFactory
 	ownersClient     repoOwnersClient
 	prowConfigPath   string
@@ -86,7 +86,7 @@ type GitHubEventsHandler struct {
 }
 
 // NewGitHubEventsHandler returns a new github events handler
-func NewGitHubEventsHandler(eventsChan <-chan *GitHubEvent, logger *logrus.Logger, prowClient v1.ProwJobInterface, ghClient githubClientInterface, prowConfigPath string, jobsConfigBase string, alwaysRun bool, gitClientFactory gitv2.ClientFactory, ownersClient repoOwnersClient) *GitHubEventsHandler {
+func NewGitHubEventsHandler(eventsChan <-chan *GitHubEvent, logger *logrus.Logger, prowClient v1.ProwJobInterface, ghClient githubClient, prowConfigPath string, jobsConfigBase string, alwaysRun bool, gitClientFactory gitv2.ClientFactory, ownersClient repoOwnersClient) *GitHubEventsHandler {
 
 	return &GitHubEventsHandler{
 		eventsChan:       eventsChan,
@@ -101,9 +101,9 @@ func NewGitHubEventsHandler(eventsChan <-chan *GitHubEvent, logger *logrus.Logge
 	}
 }
 
-type githubClientInterface interface {
-	IsMember(string, string) (bool, error)
-	GetPullRequest(string, string, int) (*github.PullRequest, error)
+type githubClient interface {
+	IsMember(org, user string) (bool, error)
+	GetPullRequest(org, repo string, number int) (*github.PullRequest, error)
 	CreateComment(org, repo string, number int, comment string) error
 	GetIssueLabels(org, repo string, number int) ([]github.Label, error)
 }
@@ -616,7 +616,7 @@ func (h *GitHubEventsHandler) loadConfigsAtRef(
 		log.WithError(err).Error("Could not create a temp directory to store configs.")
 		return nil, err
 	}
-	defer os.RemoveAll(tmpdir)
+	defer func() { _ = os.RemoveAll(tmpdir) }()
 	// In order to actually support multi-threaded access to the git repo, we can't checkout any refs or assume that
 	// the repo is checked out with any refspec. Instead, we use git cat-file to read the files that we need to the
 	// memory and write them to a temp file. We need the temp file because the current version of Prow's config module
@@ -719,13 +719,16 @@ func writeTempFile(log *logrus.Logger, basedir string, content []byte) (string, 
 		log.WithError(err).Errorf("Could not create temp file for job config.")
 		return "", err
 	}
-	defer tmpfile.Close()
+	defer func() { _ = tmpfile.Close() }()
 	_, err = tmpfile.Write(content)
 	if err != nil {
 		log.WithError(err).Errorf("Could not write data to file: %s", tmpfile.Name())
 		return "", err
 	}
-	tmpfile.Sync()
+	if err := tmpfile.Sync(); err != nil {
+		log.WithError(err).Errorf("Could not sync data to file: %s", tmpfile.Name())
+		return "", err
+	}
 	return tmpfile.Name(), nil
 }
 

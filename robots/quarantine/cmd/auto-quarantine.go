@@ -26,6 +26,7 @@ import (
 	"regexp"
 	"strings"
 	"text/template"
+	"time"
 
 	"github.com/onsi/ginkgo/v2/types"
 	log "github.com/sirupsen/logrus"
@@ -68,8 +69,12 @@ func init() {
 	autoQuarantineCmd.PersistentFlags().IntVar(&quarantineOpts.maxTestsToQuarantine, "max-tests-to-quarantine", 1, "the overall number of tests that are going to be quarantined in one run")
 	autoQuarantineCmd.PersistentFlags().StringVar(&quarantineOpts.releaseLaneSuffix, "release-lane-suffix", "", "the suffix for the release lane to target (i.e. -1.7) or empty for targeting the main branch")
 	autoQuarantineCmd.PersistentFlags().StringVar(&quarantineOpts.matchingLaneRegexString, "matching-lane-regex", defaultMatchingLaneRegexString, "the regular expression that the lanes need to match - note that there's a suffix placeholder required")
+	autoQuarantineCmd.PersistentFlags().DurationVar(&quarantineOpts.maxFailureAge, "max-failure-age", 72*time.Hour, "maximum age of failures to consider as recent")
+	autoQuarantineCmd.PersistentFlags().IntVar(&quarantineOpts.minRecentFailures, "min-recent-failures", 2, "minimum number of recent failures required per lane")
+	autoQuarantineCmd.PersistentFlags().DurationVar(&quarantineOpts.minFailureInterval, "min-failure-interval", 24*time.Hour, "minimum time span between recent failures to confirm a consistent pattern")
 	autoQuarantineCmd.PersistentFlags().StringVar(&quarantineOpts.jobConfigPath, "job-config-path", "github/ci/prow-deploy/files/jobs/kubevirt/kubevirt/kubevirt-presubmits.yaml", "path to the Prow presubmit job config YAML used to determine required lanes")
 	autoQuarantineCmd.PersistentFlags().StringVar(&quarantineOpts.jobConfigOrgRepo, "job-config-org-repo", "kubevirt/kubevirt", "org/repo key for looking up presubmits in the job config")
+	autoQuarantineCmd.PersistentFlags().StringVar(&quarantineOpts.labelsYAMLPath, "labels-yaml", "github/ci/prow-deploy/kustom/base/configs/current/labels/labels.yaml", "path to the Prow labels.yaml file used to determine valid SIG/WG labels")
 	quarantineOpts.prDescriptionOutputFileOpts = options.NewOutputFileOptions(
 		"pr-description-*.md",
 		options.WithOverwrite(),
@@ -106,6 +111,12 @@ func AutoQuarantine(_ *cobra.Command, _ []string) error {
 	if err != nil {
 		return err
 	}
+
+	validSIGs, validWGs, err := loadValidGroupsFromLabelsFile(quarantineOpts.labelsYAMLPath)
+	if err != nil {
+		return fmt.Errorf("could not load valid SIG/WG labels: %w", err)
+	}
+	log.Infof("loaded %d SIG and %d WG labels from %q", len(validSIGs), len(validWGs), quarantineOpts.labelsYAMLPath)
 
 	requiredJobs, err := loadRequiredJobNames(quarantineOpts.jobConfigPath, quarantineOpts.jobConfigOrgRepo)
 	if err != nil {
@@ -156,9 +167,9 @@ func AutoQuarantine(_ *cobra.Command, _ []string) error {
 		return err
 	}
 
-	testsPerSIG := groupTestsBySIG(testsToQuarantine)
+	resolveTestProwCommands(testsToQuarantine, validSIGs, validWGs)
 
-	err = writePRDescriptionToFile(quarantineOpts.prDescriptionOutputFileOpts.OutputFile, testsPerSIG)
+	err = writePRDescriptionToFile(quarantineOpts.prDescriptionOutputFileOpts.OutputFile, testsToQuarantine)
 	if err != nil {
 		return err
 	}
@@ -188,7 +199,9 @@ func determineTestsForQuarantine(topXTests flakestats.TopXTests, reports []types
 			continue
 		}
 
-		// Filter impacts by the matching lane regex and required lane status
+		// Filter impacts by the matching lane regex, required lane status,
+		// and recency of failures
+		recentFailureFilter := searchci.HasMinRecentFailures(quarantineOpts.maxFailureAge, quarantineOpts.minRecentFailures, quarantineOpts.minFailureInterval)
 		var filteredImpacts []searchci.Impact
 		for _, impact := range candidate.RelevantImpacts {
 			elements := strings.Split(impact.URL, "/")
@@ -201,6 +214,10 @@ func determineTestsForQuarantine(topXTests flakestats.TopXTests, reports []types
 			}
 			if _, isRequired := requiredJobs[lastElement]; !isRequired {
 				log.Debugf("skipping impact from optional lane %q for test %q", lastElement, topXTest.Name)
+				continue
+			}
+			if !recentFailureFilter(impact) {
+				log.Debugf("skipping impact from lane %q for test %q: insufficient recent failures", lastElement, topXTest.Name)
 				continue
 			}
 			filteredImpacts = append(filteredImpacts, impact)
@@ -236,24 +253,26 @@ func quarantineTests(testsToQuarantine []*TestToQuarantine) error {
 	return nil
 }
 
-func groupTestsBySIG(testsToQuarantine []*TestToQuarantine) TestsPerSIG {
-	testsPerSIG := TestsPerSIG{}
-	sigLabelMatcher := ginkgo.NewRegexLabelMatcher(fmt.Sprintf(`^(%s)$`, strings.Join([]string{"sig-compute", "sig-storage", "sig-network", "sig-monitoring"}, "|")))
+func resolveTestProwCommands(testsToQuarantine []*TestToQuarantine, validSIGs, validWGs map[string]bool) {
+	sigOrWGMatcher := ginkgo.NewRegexLabelMatcher(`^(sig|wg)-[a-z][-a-z0-9]*$`)
 	for _, testToQuarantine := range testsToQuarantine {
-		sigLabels := ginkgo.ExtractLabels(*testToQuarantine.SpecReport, sigLabelMatcher)
-		var firstSIGLabel string
-		if len(sigLabels) == 0 {
-			firstSIGLabel = "undefined"
-		} else {
-			firstSIGLabel = sigLabels[0]
+		labels := ginkgo.ExtractLabels(*testToQuarantine.SpecReport, sigOrWGMatcher)
+		if len(labels) == 0 {
+			testToQuarantine.ProwCommands = []string{defaultProwCommand}
+			continue
 		}
-		sigKey := strings.TrimPrefix(firstSIGLabel, "sig-")
-		testsPerSIG[sigKey] = append(testsPerSIG[sigKey], testToQuarantine)
+		seen := map[string]bool{}
+		for _, label := range labels {
+			cmd := resolveProwCommand(label, validSIGs, validWGs)
+			if !seen[cmd] {
+				seen[cmd] = true
+				testToQuarantine.ProwCommands = append(testToQuarantine.ProwCommands, cmd)
+			}
+		}
 	}
-	return testsPerSIG
 }
 
-func writePRDescriptionToFile(outputFileName string, testsPerSIG TestsPerSIG) error {
+func writePRDescriptionToFile(outputFileName string, testsToQuarantine []*TestToQuarantine) error {
 	if outputFileName == "" {
 		return fmt.Errorf("output file name must not be empty")
 	}
@@ -267,7 +286,7 @@ func writePRDescriptionToFile(outputFileName string, testsPerSIG TestsPerSIG) er
 			log.Errorf("failed to write output file: %v", err2)
 		}
 	}()
-	err = reportTemplate.Execute(outputFile, testsPerSIG)
+	err = reportTemplate.Execute(outputFile, testsToQuarantine)
 	if err != nil {
 		return fmt.Errorf("could not execute template: %w", err)
 	}

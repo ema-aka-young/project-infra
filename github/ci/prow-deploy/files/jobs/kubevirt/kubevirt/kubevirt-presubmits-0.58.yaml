@@ -1,5 +1,3 @@
-periodics: null
-postsubmits: {}
 presubmits:
   kubevirt/kubevirt:
   - always_run: false
@@ -7,7 +5,6 @@ presubmits:
     - release-0.58
     cluster: prow-workloads
     context: pull-kubevirt-e2e-k8s-1.23-sig-compute-cgroupsv2
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 7h0m0s
@@ -32,7 +29,6 @@ presubmits:
         - name: KUBEVIRT_CGROUPV2
           value: "true"
         image: quay.io/kubevirtci/bootstrap:v20220728-1410a63
-        name: ""
         resources:
           requests:
             memory: 52Gi
@@ -45,7 +41,6 @@ presubmits:
     - release-0.58
     cluster: prow-workloads
     context: pull-kubevirt-e2e-k8s-1.23-sig-storage-cgroupsv2
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 7h0m0s
@@ -70,7 +65,6 @@ presubmits:
         - name: KUBEVIRT_CGROUPV2
           value: "true"
         image: quay.io/kubevirtci/bootstrap:v20220728-1410a63
-        name: ""
         resources:
           requests:
             memory: 52Gi
@@ -83,7 +77,6 @@ presubmits:
     - release-0.58
     cluster: prow-workloads
     context: pull-kubevirt-e2e-k8s-1.23-sig-compute-nonroot
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 7h0m0s
@@ -109,7 +102,6 @@ presubmits:
         - name: KUBEVIRT_NONROOT
           value: "true"
         image: quay.io/kubevirtci/bootstrap:v20220728-1410a63
-        name: ""
         resources:
           requests:
             memory: 52Gi
@@ -122,7 +114,6 @@ presubmits:
     - release-0.58
     cluster: prow-workloads
     context: pull-kubevirt-e2e-k8s-1.23-sig-network-nonroot
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 4h0m0s
@@ -148,7 +139,6 @@ presubmits:
         - name: KUBEVIRT_NONROOT
           value: "true"
         image: quay.io/kubevirtci/bootstrap:v20230502-bfaa042
-        name: ""
         resources:
           requests:
             memory: 52Gi
@@ -161,7 +151,6 @@ presubmits:
     - release-0.58
     cluster: prow-workloads
     context: pull-kubevirt-e2e-k8s-1.23-sig-storage-nonroot
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 4h0m0s
@@ -187,7 +176,6 @@ presubmits:
         - name: KUBEVIRT_NONROOT
           value: "true"
         image: quay.io/kubevirtci/bootstrap:v20220728-1410a63
-        name: ""
         resources:
           requests:
             memory: 52Gi
@@ -200,7 +188,6 @@ presubmits:
     - release-0.58
     cluster: prow-workloads
     context: pull-kubevirt-e2e-k8s-1.24-sig-storage-dv-gc
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 4h0m0s
@@ -224,7 +211,6 @@ presubmits:
         - name: CDI_DV_GC
           value: "0"
         image: quay.io/kubevirtci/bootstrap:v20220728-1410a63
-        name: ""
         resources:
           requests:
             memory: 52Gi
@@ -237,7 +223,6 @@ presubmits:
     - release-0.58
     cluster: prow-workloads
     context: pull-kubevirt-e2e-k8s-1.22-sig-performance
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 1h0m0s
@@ -281,7 +266,6 @@ presubmits:
         - name: KUBEVIRT_PROVIDER_EXTRA_ARGS
           value: --prometheus-port 30007
         image: quay.io/kubevirtci/bootstrap:v20220728-1410a63
-        name: ""
         resources:
           requests:
             cpu: "12"
@@ -295,7 +279,6 @@ presubmits:
     - release-0.58
     cluster: prow-workloads
     context: pull-kubevirt-e2e-k8s-1.23-operator-nonroot
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 7h0m0s
@@ -321,7 +304,6 @@ presubmits:
         - name: KUBEVIRT_NONROOT
           value: "true"
         image: quay.io/kubevirtci/bootstrap:v20220728-1410a63
-        name: ""
         resources:
           requests:
             memory: 52Gi
@@ -334,7 +316,6 @@ presubmits:
     - release-0.58
     cluster: prow-workloads
     context: pull-kubevirt-e2e-windows2016
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 2h0m0s
@@ -357,7 +338,6 @@ presubmits:
         - name: TARGET
           value: windows2016
         image: quay.io/kubevirtci/bootstrap:v20220728-1410a63
-        name: ""
         resources:
           requests:
             memory: 52Gi
@@ -373,7 +353,6 @@ presubmits:
     - release-0.58
     cluster: prow-workloads
     context: pull-kubevirt-e2e-kind-1.22-sriov-nonroot
-    decorate: true
     decoration_config:
       grace_period: 30m0s
       timeout: 4h0m0s
@@ -416,7 +395,6 @@ presubmits:
         - name: KUBEVIRT_NONROOT
           value: "true"
         image: quay.io/kubevirtci/bootstrap:v20220728-1410a63
-        name: ""
         resources:
           requests:
             memory: 52Gi
@@ -453,7 +431,6 @@ presubmits:
     - release-0.58
     cluster: prow-workloads
     context: pull-kubevirt-e2e-kind-1.22-sriov
-    decorate: true
     decoration_config:
       grace_period: 30m0s
       timeout: 4h0m0s
@@ -495,7 +472,6 @@ presubmits:
         - name: TARGET
           value: kind-1.22-sriov
         image: quay.io/kubevirtci/bootstrap:v20220728-1410a63
-        name: ""
         resources:
           requests:
             memory: 52Gi
@@ -530,7 +506,6 @@ presubmits:
     - release-0.58
     cluster: prow-workloads
     context: pull-kubevirt-e2e-kind-1.23-vgpu
-    decorate: true
     decoration_config:
       grace_period: 30m0s
       timeout: 4h0m0s
@@ -566,7 +541,6 @@ presubmits:
         - name: TARGET
           value: kind-1.23-vgpu
         image: quay.io/kubevirtci/bootstrap:v20220728-1410a63
-        name: ""
         resources:
           requests:
             memory: 18Gi
@@ -601,7 +575,6 @@ presubmits:
     - release-0.58
     cluster: prow-workloads
     context: pull-kubevirt-e2e-kind-1.23-vgpu-nonroot
-    decorate: true
     decoration_config:
       grace_period: 30m0s
       timeout: 4h0m0s
@@ -640,7 +613,6 @@ presubmits:
         - name: TARGET
           value: kind-1.23-vgpu
         image: quay.io/kubevirtci/golang:v20220728-1410a63
-        name: ""
         resources:
           requests:
             memory: 18Gi
@@ -675,7 +647,6 @@ presubmits:
     - release-0.58
     cluster: prow-workloads
     context: pull-kubevirt-check-tests-for-flakes
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 7h0m0s
@@ -694,7 +665,6 @@ presubmits:
         - -c
         - TARGET_COMMIT=$PULL_BASE_SHA automation/repeated_test.sh
         image: quay.io/kubevirtci/bootstrap:v20220728-1410a63
-        name: ""
         resources:
           requests:
             memory: 52Gi
@@ -707,7 +677,6 @@ presubmits:
     - release-0.58
     cluster: kubevirt-prow-control-plane
     context: pull-kubevirt-generate
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 1h0m0s
@@ -723,7 +692,6 @@ presubmits:
         - -c
         - cp /etc/bazel.bazelrc ./ci.bazelrc && make generate-verify
         image: quay.io/kubevirtci/bootstrap:v20220728-1410a63
-        name: ""
         resources:
           requests:
             memory: 4Gi
@@ -734,7 +702,6 @@ presubmits:
     - release-0.58
     cluster: kubevirt-prow-control-plane
     context: pull-kubevirt-verify-rpms
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 1h0m0s
@@ -752,7 +719,6 @@ presubmits:
         - -c
         - cp /etc/bazel.bazelrc ./ci.bazelrc && make verify-rpm-deps
         image: quay.io/kubevirtci/bootstrap:v20220728-1410a63
-        name: ""
         resources:
           requests:
             memory: 4Gi
@@ -763,7 +729,6 @@ presubmits:
     - release-0.58
     cluster: kubevirt-prow-control-plane
     context: pull-kubevirt-verify-go-mod
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 1h0m0s
@@ -779,7 +744,6 @@ presubmits:
         - -c
         - cp /etc/bazel.bazelrc ./ci.bazelrc && make deps-sync && hack/verify-generate.sh
         image: quay.io/kubevirtci/bootstrap:v20220728-1410a63
-        name: ""
         resources:
           requests:
             memory: 4Gi
@@ -792,7 +756,6 @@ presubmits:
     - release-0.58
     cluster: kubevirt-prow-control-plane
     context: pull-kubevirt-gosec
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 1h0m0s
@@ -810,7 +773,6 @@ presubmits:
         - -c
         - cp /etc/bazel.bazelrc ./ci.bazelrc && make gosec
         image: quay.io/kubevirtci/bootstrap:v20220728-1410a63
-        name: ""
         resources:
           requests:
             memory: 4Gi
@@ -821,7 +783,6 @@ presubmits:
     - release-0.58
     cluster: kubevirt-prow-control-plane
     context: pull-kubevirt-build
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 1h0m0s
@@ -837,7 +798,6 @@ presubmits:
         - -c
         - cp /etc/bazel.bazelrc ./ci.bazelrc && make && make build-verify
         image: quay.io/kubevirtci/bootstrap:v20220728-1410a63
-        name: ""
         resources:
           requests:
             memory: 4Gi
@@ -848,7 +808,6 @@ presubmits:
     - release-0.58
     cluster: kubevirt-prow-control-plane
     context: pull-kubevirt-build-arm64
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 1h0m0s
@@ -867,7 +826,6 @@ presubmits:
         - name: BUILD_ARCH
           value: crossbuild-aarch64
         image: quay.io/kubevirtci/bootstrap:v20220728-1410a63
-        name: ""
         resources:
           requests:
             memory: 4Gi
@@ -878,7 +836,6 @@ presubmits:
     - release-0.58
     cluster: kubevirt-prow-control-plane
     context: pull-kubevirt-unit-test
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 1h0m0s
@@ -894,7 +851,6 @@ presubmits:
         - -c
         - make test
         image: quay.io/kubevirtci/bootstrap:v20220728-1410a63
-        name: ""
         resources:
           requests:
             memory: 4Gi
@@ -905,7 +861,6 @@ presubmits:
     - release-0.58
     cluster: kubevirt-prow-control-plane
     context: pull-kubevirt-goveralls
-    decorate: true
     decoration_config:
       grace_period: 10m0s
       timeout: 1h0m0s
@@ -926,7 +881,6 @@ presubmits:
         - name: COVERALLS_TOKEN_FILE
           value: /root/.docker/secrets/coveralls/token
         image: quay.io/kubevirtci/bootstrap:v20220728-1410a63
-        name: ""
         resources:
           requests:
             memory: 8Gi
@@ -945,7 +899,6 @@ presubmits:
     - release-0.58
     cluster: kubevirt-prow-control-plane
     context: pull-kubevirt-apidocs
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 1h0m0s
@@ -961,7 +914,6 @@ presubmits:
         - -c
         - cp /etc/bazel.bazelrc ./ci.bazelrc && make apidocs
         image: quay.io/kubevirtci/bootstrap:v20220728-1410a63
-        name: ""
         resources:
           requests:
             memory: 4Gi
@@ -972,7 +924,6 @@ presubmits:
     - release-0.58
     cluster: kubevirt-prow-control-plane
     context: pull-kubevirt-client-python
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 1h0m0s
@@ -988,7 +939,6 @@ presubmits:
         - -c
         - cp /etc/bazel.bazelrc ./ci.bazelrc && make client-python
         image: quay.io/kubevirtci/bootstrap:v20220728-1410a63
-        name: ""
         resources:
           requests:
             memory: 4Gi
@@ -999,7 +949,6 @@ presubmits:
     - release-0.58
     cluster: kubevirt-prow-control-plane
     context: pull-kubevirt-manifests
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 1h0m0s
@@ -1016,7 +965,6 @@ presubmits:
         - cp /etc/bazel.bazelrc ./ci.bazelrc && make manifests DOCKER_PREFIX="docker.io/kubevirt"
           && make olm-verify
         image: quay.io/kubevirtci/bootstrap:v20220728-1410a63
-        name: ""
         resources:
           requests:
             memory: 4Gi
@@ -1027,7 +975,6 @@ presubmits:
     - release-0.58
     cluster: kubevirt-prow-control-plane
     context: pull-kubevirt-prom-rules-verify
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 1h0m0s
@@ -1043,7 +990,6 @@ presubmits:
         - -c
         - cp /etc/bazel.bazelrc ./ci.bazelrc && make prom-rules-verify
         image: quay.io/kubevirtci/bootstrap:v20220728-1410a63
-        name: ""
         resources:
           requests:
             memory: 4Gi
@@ -1054,7 +1000,6 @@ presubmits:
     - release-0.58
     cluster: kubevirt-prow-control-plane
     context: pull-kubevirt-check-unassigned-tests
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 1h0m0s
@@ -1070,7 +1015,6 @@ presubmits:
         - -c
         - hack/check-unassigned-tests.sh
         image: quay.io/kubevirtci/bootstrap:v20220728-1410a63
-        name: ""
         resources:
           requests:
             memory: 4Gi
@@ -1081,7 +1025,6 @@ presubmits:
     - release-0.58
     cluster: prow-workloads
     context: pull-kubevirt-e2e-k8s-1.22-sig-network
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 4h0m0s
@@ -1103,7 +1046,6 @@ presubmits:
         - name: TARGET
           value: k8s-1.22-sig-network
         image: quay.io/kubevirtci/bootstrap:v20230502-bfaa042
-        name: ""
         resources:
           requests:
             memory: 52Gi
@@ -1116,7 +1058,6 @@ presubmits:
     - release-0.58
     cluster: prow-workloads
     context: pull-kubevirt-e2e-k8s-1.24-ipv6-sig-network
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 4h0m0s
@@ -1138,7 +1079,6 @@ presubmits:
         - name: TARGET
           value: k8s-1.24-ipv6-sig-network
         image: quay.io/kubevirtci/bootstrap:v20230502-bfaa042
-        name: ""
         resources:
           requests:
             memory: 52Gi
@@ -1151,7 +1091,6 @@ presubmits:
     - release-0.58
     cluster: prow-workloads
     context: pull-kubevirt-e2e-k8s-1.22-sig-storage
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 4h0m0s
@@ -1173,7 +1112,6 @@ presubmits:
         - name: TARGET
           value: k8s-1.22-sig-storage
         image: quay.io/kubevirtci/bootstrap:v20220728-1410a63
-        name: ""
         resources:
           requests:
             memory: 52Gi
@@ -1186,7 +1124,6 @@ presubmits:
     - release-0.58
     cluster: prow-workloads
     context: pull-kubevirt-e2e-k8s-1.22-sig-compute
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 7h0m0s
@@ -1208,7 +1145,6 @@ presubmits:
         - name: TARGET
           value: k8s-1.22-sig-compute
         image: quay.io/kubevirtci/bootstrap:v20220728-1410a63
-        name: ""
         resources:
           requests:
             memory: 52Gi
@@ -1221,7 +1157,6 @@ presubmits:
     - release-0.58
     cluster: prow-workloads
     context: pull-kubevirt-e2e-k8s-1.24-sig-compute-migrations
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 7h0m0s
@@ -1247,7 +1182,6 @@ presubmits:
         - name: KUBEVIRT_STORAGE
           value: rook-ceph-default
         image: quay.io/kubevirtci/bootstrap:v20220728-1410a63
-        name: ""
         resources:
           requests:
             memory: 52Gi
@@ -1260,7 +1194,6 @@ presubmits:
     - release-0.58
     cluster: prow-workloads
     context: pull-kubevirt-e2e-k8s-1.23-sig-compute-migrations
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 7h0m0s
@@ -1286,7 +1219,6 @@ presubmits:
         - name: KUBEVIRT_STORAGE
           value: rook-ceph-default
         image: quay.io/kubevirtci/bootstrap:v20220728-1410a63
-        name: ""
         resources:
           requests:
             memory: 52Gi
@@ -1299,7 +1231,6 @@ presubmits:
     - release-0.58
     cluster: prow-workloads
     context: pull-kubevirt-e2e-k8s-1.24-sig-compute-migrations-nonroot
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 7h0m0s
@@ -1329,7 +1260,6 @@ presubmits:
         - name: KUBEVIRT_NONROOT
           value: "true"
         image: quay.io/kubevirtci/bootstrap:v20220728-1410a63
-        name: ""
         resources:
           requests:
             memory: 52Gi
@@ -1342,7 +1272,6 @@ presubmits:
     - release-0.58
     cluster: prow-workloads
     context: pull-kubevirt-e2e-k8s-1.22-operator
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 7h0m0s
@@ -1364,7 +1293,6 @@ presubmits:
         - name: TARGET
           value: k8s-1.22-sig-operator
         image: quay.io/kubevirtci/bootstrap:v20220728-1410a63
-        name: ""
         resources:
           requests:
             memory: 52Gi
@@ -1377,7 +1305,6 @@ presubmits:
     - release-0.58
     cluster: prow-workloads
     context: pull-kubevirt-e2e-k8s-1.22-sig-compute-realtime
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 1h0m0s
@@ -1399,7 +1326,6 @@ presubmits:
         - name: TARGET
           value: k8s-1.22-sig-compute-realtime
         image: quay.io/kubevirtci/bootstrap:v20220728-1410a63
-        name: ""
         resources:
           requests:
             memory: 52Gi
@@ -1412,7 +1338,6 @@ presubmits:
     - release-0.58
     cluster: prow-workloads
     context: pull-kubevirt-e2e-arm64
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 4h0m0s
@@ -1477,7 +1402,6 @@ presubmits:
         - name: KUBEVIRT_E2E_FOCUS
           value: arm64
         image: quay.io/kubevirtci/bootstrap:v20220728-1410a63
-        name: ""
         resources:
           requests:
             memory: 8Gi
@@ -1490,7 +1414,6 @@ presubmits:
     - release-0.58
     cluster: prow-workloads
     context: build-kubevirt-builder
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 4h0m0s
@@ -1509,7 +1432,6 @@ presubmits:
         - |
           make builder-build
         image: quay.io/kubevirtci/bootstrap:v20220728-1410a63
-        name: ""
         resources:
           requests:
             memory: 52Gi
@@ -1520,7 +1442,6 @@ presubmits:
     - release-0.58
     cluster: prow-workloads
     context: pull-kubevirt-e2e-k8s-1.23-sig-network
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 4h0m0s
@@ -1542,7 +1463,6 @@ presubmits:
         - name: TARGET
           value: k8s-1.23-sig-network
         image: quay.io/kubevirtci/bootstrap:v20230502-bfaa042
-        name: ""
         resources:
           requests:
             memory: 52Gi
@@ -1555,7 +1475,6 @@ presubmits:
     - release-0.58
     cluster: kubevirt-prow-control-plane
     context: pull-kubevirt-code-lint
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 1h0m0s
@@ -1574,7 +1493,6 @@ presubmits:
         - |
           make lint
         image: quay.io/kubevirtci/bootstrap:v20220728-1410a63
-        name: ""
         resources:
           requests:
             memory: 4Gi
@@ -1585,7 +1503,6 @@ presubmits:
     - release-0.58
     cluster: prow-workloads
     context: pull-kubevirt-e2e-k8s-1.23-sig-storage
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 4h0m0s
@@ -1607,7 +1524,6 @@ presubmits:
         - name: TARGET
           value: k8s-1.23-sig-storage
         image: quay.io/kubevirtci/bootstrap:v20220728-1410a63
-        name: ""
         resources:
           requests:
             memory: 52Gi
@@ -1620,7 +1536,6 @@ presubmits:
     - release-0.58
     cluster: prow-workloads
     context: pull-kubevirt-e2e-k8s-1.23-sig-compute
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 7h0m0s
@@ -1642,7 +1557,6 @@ presubmits:
         - name: TARGET
           value: k8s-1.23-sig-compute
         image: quay.io/kubevirtci/bootstrap:v20220728-1410a63
-        name: ""
         resources:
           requests:
             memory: 52Gi
@@ -1655,7 +1569,6 @@ presubmits:
     - release-0.58
     cluster: prow-workloads
     context: pull-kubevirt-e2e-k8s-1.23-operator
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 7h0m0s
@@ -1677,7 +1590,6 @@ presubmits:
         - name: TARGET
           value: k8s-1.23-sig-operator
         image: quay.io/kubevirtci/bootstrap:v20220728-1410a63
-        name: ""
         resources:
           requests:
             memory: 52Gi
@@ -1690,7 +1602,6 @@ presubmits:
     - release-0.58
     cluster: prow-workloads
     context: pull-kubevirt-e2e-k8s-1.23-swap-enabled
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 7h0m0s
@@ -1718,7 +1629,6 @@ presubmits:
         - name: KUBEVIRT_SWAP_ON
           value: "true"
         image: quay.io/kubevirtci/bootstrap:v20220728-1410a63
-        name: ""
         resources:
           requests:
             memory: 52Gi
@@ -1731,7 +1641,6 @@ presubmits:
     - release-0.58
     cluster: prow-workloads
     context: pull-kubevirt-e2e-k8s-1.22-sig-monitoring
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 1h0m0s
@@ -1753,7 +1662,6 @@ presubmits:
         - name: KUBEVIRT_NUM_NODES
           value: "2"
         image: quay.io/kubevirtci/bootstrap:v20220728-1410a63
-        name: ""
         resources:
           requests:
             memory: 52Gi
@@ -1764,7 +1672,6 @@ presubmits:
     - release-0.58
     cluster: prow-workloads
     context: pull-kubevirt-e2e-k8s-1.23-single-node
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 7h0m0s
@@ -1797,7 +1704,6 @@ presubmits:
         - name: KUBEVIRT_STORAGE
           value: rook-ceph-default
         image: quay.io/kubevirtci/bootstrap:v20220728-1410a63
-        name: ""
         resources:
           requests:
             memory: 15Gi
@@ -1810,7 +1716,6 @@ presubmits:
     - release-0.58
     cluster: prow-workloads
     context: pull-kubevirt-e2e-k8s-1.24-sig-network
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 4h0m0s
@@ -1832,7 +1737,6 @@ presubmits:
         - name: TARGET
           value: k8s-1.24-sig-network
         image: quay.io/kubevirtci/bootstrap:v20230502-bfaa042
-        name: ""
         resources:
           requests:
             memory: 52Gi
@@ -1845,7 +1749,6 @@ presubmits:
     - release-0.58
     cluster: prow-workloads
     context: pull-kubevirt-e2e-k8s-1.24-sig-storage
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 4h0m0s
@@ -1867,7 +1770,6 @@ presubmits:
         - name: TARGET
           value: k8s-1.24-sig-storage
         image: quay.io/kubevirtci/bootstrap:v20220728-1410a63
-        name: ""
         resources:
           requests:
             memory: 52Gi
@@ -1880,7 +1782,6 @@ presubmits:
     - release-0.58
     cluster: prow-workloads
     context: pull-kubevirt-e2e-k8s-1.24-sig-compute
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 7h0m0s
@@ -1902,7 +1803,6 @@ presubmits:
         - name: TARGET
           value: k8s-1.24-sig-compute
         image: quay.io/kubevirtci/bootstrap:v20220728-1410a63
-        name: ""
         resources:
           requests:
             memory: 52Gi
@@ -1915,7 +1815,6 @@ presubmits:
     - release-0.58
     cluster: prow-workloads
     context: pull-kubevirt-e2e-k8s-1.24-operator
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 7h0m0s
@@ -1937,7 +1836,6 @@ presubmits:
         - name: TARGET
           value: k8s-1.24-sig-operator
         image: quay.io/kubevirtci/bootstrap:v20220728-1410a63
-        name: ""
         resources:
           requests:
             memory: 52Gi
@@ -1950,7 +1848,6 @@ presubmits:
     - release-0.58
     cluster: prow-workloads
     context: pull-kubevirt-e2e-k8s-1.24-psa-sig-compute
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 7h0m0s
@@ -1973,7 +1870,6 @@ presubmits:
         - name: TARGET
           value: k8s-1.24-psa-sig-compute
         image: quay.io/kubevirtci/bootstrap:v20220728-1410a63
-        name: ""
         resources:
           requests:
             memory: 52Gi
@@ -1986,7 +1882,6 @@ presubmits:
     - release-0.58
     cluster: prow-workloads
     context: pull-kubevirt-e2e-k8s-1.24-psa-sig-storage
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 4h0m0s
@@ -2009,7 +1904,6 @@ presubmits:
         - name: TARGET
           value: k8s-1.24-psa-sig-storage
         image: quay.io/kubevirtci/bootstrap:v20220728-1410a63
-        name: ""
         resources:
           requests:
             memory: 52Gi

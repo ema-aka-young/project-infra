@@ -36,8 +36,13 @@ type autoQuarantineOptions struct {
 	releaseLaneSuffix       string
 	matchingLaneRegexString string
 
+	maxFailureAge      time.Duration
+	minRecentFailures  int
+	minFailureInterval time.Duration
+
 	jobConfigPath    string
 	jobConfigOrgRepo string
+	labelsYAMLPath   string
 
 	prDescriptionOutputFileOpts *options.OutputFileOptions
 }
@@ -53,6 +58,7 @@ type quarantineOptions struct {
 
 	filterPeriodicJobRunResults bool
 	filterLaneRegex             string
+	includeRollingWindow        bool
 
 	testName string
 
@@ -60,11 +66,13 @@ type quarantineOptions struct {
 }
 
 type TestToQuarantine struct {
-	Test            *flakestats.TopXTest
-	TimeRange       searchci.TimeRange
-	SearchCIURL     string
-	RelevantImpacts []searchci.Impact
-	SpecReport      *types.SpecReport
+	Test              *flakestats.TopXTest
+	TimeRange         searchci.TimeRange
+	SearchCIURL       string
+	RelevantImpacts   []searchci.Impact
+	HasRecentFailures bool
+	SpecReport        *types.SpecReport
+	ProwCommands      []string
 }
 
 type TestsPerSIG map[string][]*TestToQuarantine

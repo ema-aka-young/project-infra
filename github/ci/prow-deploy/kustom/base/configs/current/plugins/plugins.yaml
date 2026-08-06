@@ -1,4 +1,7 @@
-# source https://github.com/kubernetes-sigs/prow/blob/8cd4af136cc0eeb9ee7ab9fc11cd99f7adba663e/pkg/plugins/config.go#L52
+# Source:
+# - https://docs.prow.k8s.io/docs/components/plugins/
+# - https://sigs.k8s.io/prow/pkg/plugins/plugin-config-documented.yaml
+# - https://pkg.go.dev/sigs.k8s.io/prow/pkg/plugins#Configuration
 # let's keep the order in the same way as it's defined in above configuration
 
 plugins:
@@ -392,6 +395,15 @@ plugins:
     - release-note
     - trigger
 
+  kubevirt/plugins:
+    plugins:
+    - approve
+    - lgtm
+    - owners-label
+    - release-note
+    - trigger
+    - help
+
   kubevirt/project-infra:
     plugins:
     - approve
@@ -502,7 +514,7 @@ plugins:
     - owners-label
     - release-note
     - trigger
-    
+
   kubevirt/kubevirt-migration-operator:
     plugins:
     - approve
@@ -577,6 +589,22 @@ plugins:
     - owners-label
     - trigger
 
+  kubevirt/kubevirt-observability-controller:
+    plugins:
+    - approve
+    - lgtm
+    - owners-label
+    - release-note
+    - trigger
+    - help
+
+  kubevirt/vdpa-network-binding-plugin:
+    plugins:
+    - approve
+    - lgtm
+    - trigger
+
+# https://docs.prow.k8s.io/docs/components/plugins/#external-plugins
 external_plugins:
   libguestfs-appliance:
   - name: needs-rebase
@@ -636,6 +664,7 @@ external_plugins:
     events:
       - issue_comment
 
+# https://docs.prow.k8s.io/docs/components/plugins/approve/approvers/
 approve:
 - repos:
   - kubevirt/project-infra
@@ -690,6 +719,7 @@ approve:
   - kubevirt/enhancements
   - kubevirt/irsa-mutation-webhook
   - kubevirt/virt-template
+  - kubevirt/controller-lifecycle-operator-sdk
   - kubevirt/kubevirt-migration-controller
   - kubevirt/kubevirt-migration-operator
   - kubevirt/vm-file-restore-operator
@@ -698,6 +728,9 @@ approve:
   - kubevirt/kubevirt-aie-webhook
   - kubevirt/ci-health
   - kubevirt/redfish-controller
+  - kubevirt/kubevirt-observability-controller
+  - kubevirt/vdpa-network-binding-plugin
+  - kubevirt/plugins
   require_self_approval: true
   lgtm_acts_as_approve: false
   ignore_review_state: true
@@ -714,6 +747,7 @@ approve:
 blunderbuss:
   ignore_drafts: true
 
+# https://docs.prow.k8s.io/docs/components/plugins/updateconfig/
 config_updater:
   maps:
     github/ci/prow-deploy/kustom/base/configs/current/config/config.yaml:
@@ -782,6 +816,7 @@ label:
       - restricted-labels-kubevirt
       label: approved-vep
 
+# https://docs.prow.k8s.io/docs/components/plugins/lgtm/
 lgtm:
 - repos:
   - kubevirt/machine-remediation-operator
@@ -837,11 +872,15 @@ lgtm:
   - kubevirt/enhancements
   - kubevirt/irsa-mutation-webhook
   - kubevirt/virt-template
+  - kubevirt/controller-lifecycle-operator-sdk
   - kubevirt/kubevirt-migration-controller
   - kubevirt/kubevirt-migration-operator
   - kubevirt/vm-file-restore-operator
   - kubevirt/ci-health
   - kubevirt/redfish-controller
+  - kubevirt/kubevirt-observability-controller
+  - kubevirt/vdpa-network-binding-plugin
+  - kubevirt/plugins
   review_acts_as_lgtm: true
 
 override:
@@ -850,6 +889,8 @@ override:
     kubevirt:
       - prow-job-taskforce
 
+# Note: the trigger plugin ignore comments from its own bot user:
+# - https://sigs.k8s.io/prow/pkg/plugins/trigger/generic-comment.go#handleGenericComment()#L50-L59
 triggers:
 - repos:
   - kubevirt/project-infra
@@ -900,11 +941,15 @@ triggers:
   - kubevirt/enhancements
   - kubevirt/irsa-mutation-webhook
   - kubevirt/virt-template
+  - kubevirt/controller-lifecycle-operator-sdk
   - kubevirt/kubevirt-migration-controller
   - kubevirt/kubevirt-migration-operator
   - kubevirt/vm-file-restore-operator
   - kubevirt/ci-health
   - kubevirt/redfish-controller
+  - kubevirt/kubevirt-observability-controller
+  - kubevirt/vdpa-network-binding-plugin
+  - kubevirt/plugins
   ignore_ok_to_test: true
 - repos:
   - virtblocks/virtblocks

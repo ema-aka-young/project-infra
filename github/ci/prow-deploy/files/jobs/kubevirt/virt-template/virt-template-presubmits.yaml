@@ -8,21 +8,20 @@ presubmits:
     cluster: prow-workloads
     annotations:
       testgrid-create-test-group: "false"
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 1h0m0s
     spec:
       containers:
       - command:
-        - /usr/local/bin/runner.sh
+        - /usr/local/bin/entrypoint.sh
         - /bin/sh
         - -c
         - make all
         env:
         - name: GO_MOD_PATH
           value: "go.mod"
-        image: quay.io/kubevirtci/golang:v20260417-7427ea2
+        image: quay.io/kubevirtci/golang:v20260715-af3e234
         resources:
           requests:
             memory: 4Gi
@@ -37,21 +36,20 @@ presubmits:
     labels:
       preset-podman-in-container-enabled: "true"
       preset-docker-mirror: "true"
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 1h0m0s
     spec:
       containers:
       - command:
-        - /usr/local/bin/runner.sh
+        - /usr/local/bin/entrypoint.sh
         - /bin/sh
         - -c
         - make container-build
         env:
         - name: GO_MOD_PATH
           value: "go.mod"
-        image: quay.io/kubevirtci/golang:v20260417-7427ea2
+        image: quay.io/kubevirtci/golang:v20260715-af3e234
         resources:
           requests:
             memory: "8Gi"
@@ -67,21 +65,20 @@ presubmits:
     cluster: prow-workloads
     annotations:
       testgrid-create-test-group: "false"
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 1h0m0s
     spec:
       containers:
       - command:
-        - /usr/local/bin/runner.sh
+        - /usr/local/bin/entrypoint.sh
         - /bin/sh
         - -c
         - make test
         env:
         - name: GO_MOD_PATH
           value: "go.mod"
-        image: quay.io/kubevirtci/golang:v20260417-7427ea2
+        image: quay.io/kubevirtci/golang:v20260715-af3e234
         resources:
           requests:
             memory: 4Gi
@@ -96,21 +93,20 @@ presubmits:
       preset-podman-in-container-enabled: "true"
       preset-docker-mirror-proxy: "true"
     cluster: prow-workloads
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 1h0m0s
     spec:
       containers:
       - command:
-        - /usr/local/bin/runner.sh
+        - /usr/local/bin/entrypoint.sh
         - /bin/sh
         - -c
         - "make cluster-up && make cluster-sync && make cluster-functest"
         env:
         - name: GO_MOD_PATH
           value: "go.mod"
-        image: quay.io/kubevirtci/golang:v20260417-7427ea2
+        image: quay.io/kubevirtci/golang:v20260715-af3e234
         resources:
           requests:
             memory: 20Gi
@@ -126,21 +122,20 @@ presubmits:
     cluster: prow-workloads
     annotations:
       testgrid-create-test-group: "false"
-    decorate: true
     decoration_config:
       grace_period: 5m0s
       timeout: 1h0m0s
     spec:
       containers:
       - command:
-        - /usr/local/bin/runner.sh
+        - /usr/local/bin/entrypoint.sh
         - /bin/sh
         - -c
         - make build-installer build-installer-openshift
         env:
         - name: GO_MOD_PATH
           value: "go.mod"
-        image: quay.io/kubevirtci/golang:v20260417-7427ea2
+        image: quay.io/kubevirtci/golang:v20260715-af3e234
         resources:
           requests:
             memory: 4Gi

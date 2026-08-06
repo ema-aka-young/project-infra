@@ -195,7 +195,7 @@ func TestInitRequiredPresubmits(t *testing.T) {
 	}{
 		{
 			"pull-kubevirt-e2e-kind-sriov",
-			true,
+			false,
 		},
 		{
 			"pull-kubevirt-fuzz",
@@ -258,6 +258,7 @@ func TestDeterministicJobPattern(t *testing.T) {
 		{"pull-kubevirt-build-s390x", true},
 		{"pull-kubevirt-build-cs10", true},
 		{"pull-kubevirt-generate", true},
+		{"pull-kubevirt-check-tests-for-flakes", true},
 		{"pull-kubevirt-e2e-k8s-1.33-sig-compute", false},
 		{"pull-kubevirt-e2e-kind-sriov", false},
 		{"pull-kubevirt-unit-test", false},
@@ -265,6 +266,7 @@ func TestDeterministicJobPattern(t *testing.T) {
 		{"pull-kubevirt-code-lint", false},
 		{"pull-kubevirt-goveralls", false},
 		{"pull-kubevirt-fossa", false},
+		{"pull-kubevirt-check-dequarantine-test", false},
 	}
 
 	for _, tc := range cases {
@@ -287,11 +289,11 @@ func TestNotFitForRetest(t *testing.T) {
 	defer func() { presubmitRequiredMap = savedMap }()
 
 	presubmitRequiredMap = map[string]struct{}{
-		"pull-kubevirt-build":                      {},
-		"pull-kubevirt-build-s390x":                {},
-		"pull-kubevirt-generate":                   {},
-		"pull-kubevirt-verify-go-mod":              {},
-		"pull-kubevirt-unit-test":                  {},
+		"pull-kubevirt-build":                     {},
+		"pull-kubevirt-build-s390x":               {},
+		"pull-kubevirt-generate":                  {},
+		"pull-kubevirt-verify-go-mod":             {},
+		"pull-kubevirt-unit-test":                 {},
 		"pull-kubevirt-e2e-k8s-1.33-sig-compute":  {},
 		"pull-kubevirt-e2e-k8s-1.34-sig-compute":  {},
 		"pull-kubevirt-e2e-k8s-1.35-sig-compute":  {},
